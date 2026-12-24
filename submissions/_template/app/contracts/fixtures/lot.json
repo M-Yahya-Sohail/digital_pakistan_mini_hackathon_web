@@ -1,0 +1,15 @@
+{
+  "id": 55,
+  "crop": "Wheat",
+  "grade": "A",
+  "district": "Faisalabad",
+  "hub_id": 3,
+  "pickup_at": "2026-12-29T03:00:00Z",
+  "price_per_40kg_paisa": 340000,
+  "owner_alias": "Ayesha",
+  "quantity_kg": 500,
+  "available_kg": 500,
+  "version": 1,
+  "active": true,
+  "is_mine": true
+}

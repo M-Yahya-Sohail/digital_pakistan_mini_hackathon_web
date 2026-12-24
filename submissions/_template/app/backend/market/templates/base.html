@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheat order · Senior Prompt Interns</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5ee;color:#193933;font:16px/1.48 system-ui,sans-serif;margin:0}main{max-width:780px;padding:24px 16px 60px;margin:auto}nav{display:flex;align-items:center;justify-content:space-between;gap:14px}small{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1.2px;color:#326753}h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(28px,5vw,42px);margin:32px 0 10px}h2{font-size:22px;margin:0 0 10px}section{background:white;border:1px solid #dae3da;padding:clamp(15px,3vw,26px);margin:20px 0;border-radius:14px}p{margin:10px 0 14px}button,input{font:inherit;padding:11px 15px;border-radius:7px;border:1px solid #90a19b}button{background:#115940;color:white;cursor:pointer;font-weight:650;border:none}nav button{background:none;color:#115940;padding:8px}input{display:block;width:100%;margin-top:6px}progress{width:100%;accent-color:#198866;height:21px}table{width:100%;border-collapse:collapse;font-size:clamp(13px,2.3vw,16px)}th,td{text-align:right;padding:10px 1px;border-bottom:1px solid #ddd}th:first-child,td:first-child{text-align:left}td:last-child{font-weight:700}.notice{padding:12px;background:#fff1c6;color:#563c00}.login{max-width:420px;margin:9vh auto 0}a{color:#115940}
+</style>
+<main><nav><small>Senior Prompt Interns · Demo</small>{% if user.is_authenticated %}<form action="/legacy/logout/" method="post">{% csrf_token %}<button>Sign out</button></form>{% endif %}</nav>
+{% block main %}{% endblock %}</main></html>

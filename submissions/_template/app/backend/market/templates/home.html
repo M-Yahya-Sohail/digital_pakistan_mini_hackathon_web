@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block main %}
+<h1>Wheat for {{ order.destination }}</h1>
+<p>{{ order.district }} · Grade {{ order.grade }} · {{ order.hub }} · {{ user.username|capfirst }}</p>
+{% for m in messages %}<p role="status" class="notice">{{ m }}</p>{% endfor %}
+<section>
+<small>Order {{ order.pk }} · Version {{ order.version }}</small>
+<h2>{{ held }} of 10,000 kg reserved</h2>
+<progress aria-label="Order filled" value="{{ filled }}" max="10000"></progress>
+<p>{{ remaining }} kg open. Reservations close {{ order.deadline|date:"j M Y, H:i" }} PKT.</p>
+{% if expired %}Reservation window closed.
+{% elif mine or can_pledge %}
+<form method="post" action="/legacy/orders/{{ order.pk }}/pledges/">{% csrf_token %}
+<input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="lot" value="{{ lot.pk }}">
+<input type="hidden" name="kg" value="{{ mine.kg|default:lot.kg }}"><input type="hidden" name="version" value="{{ order.version }}">
+{% if mine %}<button name="action" value="release">Withdraw my {{ mine.kg }} kg</button>
+{% else %}<button name="action" value="reserve">Reserve my {{ lot.kg }} kg</button>{% endif %}</form>
+{% else %}No space for this lot. <a href="/legacy/">Refresh order</a>{% endif %}
+<p>Reservation only. Dispatch needs transport and approvals.</p></section>
+<section><small>Illustrative prices · PKR per 40 kg</small>
+<h2>Would the mill pay more?</h2>
+<p>Mandi reference unavailable. Sample median Rs {{ median }} from three sales. Local bid Rs 3,300. Mill bid Rs 3,400.</p>
+<table><thead><tr><th>For 500 kg</th><th>Truck fare</th><th>Your share</th><th>You keep</th></tr></thead>
+<tbody><tr><td>Local pickup</td><td>0</td><td>0</td><td>{{ local }}</td></tr>
+{% for name,fare,share,net in rows %}<tr><td>{{ name }}</td><td>{{ fare }}</td><td>{{ share }}</td><td>{{ net }}</td></tr>{% endfor %}</tbody></table>
+<p>Assuming a full 10,000 kg load and Rs 250 loading for the mill, the break-even truck fare is <strong>Rs {{ limit }}</strong>.</p>
+<p lang="ur" dir="rtl">دوسرے ٹرک کے ساتھ آپ کے پاس ۴۱،۶۵۰ روپے بچیں گے۔</p>
+</section><small>Fictional data · No money changes hands</small>
+{% endblock %}

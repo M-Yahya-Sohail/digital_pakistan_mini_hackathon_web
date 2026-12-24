@@ -1,0 +1,2518 @@
+openapi: 3.0.3
+info:
+  title: Collective selling | Django and React handoff
+  version: 1.0.0
+  description: Django and React rehearsal API. Registration is reserved for a future pilot. All
+    samples are synthetic. Read README.md for transaction rules.
+servers:
+- url: /api
+security:
+- session: []
+paths:
+  /auth/csrf/:
+    get:
+      operationId: csrf
+      summary: Set the CSRF cookie and return a masked token.
+      security: []
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/csrfResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login/:
+    post:
+      operationId: login
+      summary: Protect login itself. Refresh CSRF after success.
+      security: []
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loginInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/me/:
+    get:
+      operationId: me
+      summary: Current authenticated user.
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout/:
+    post:
+      operationId: logout
+      summary: Invalidate the session.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/logoutResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/register/:
+    post:
+      operationId: register
+      summary: Later. Create an ordinary pending user. Staff grant trusted roles.
+      security: []
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/registerInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/registerResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /hubs/:
+    get:
+      operationId: hubs
+      summary: Approved approximate pickup areas and slots.
+      parameters:
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/hubsResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products/:
+    get:
+      operationId: products
+      summary: Browse visible lots. Zero available can still appear for owners.
+      parameters:
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      - in: query
+        name: mine
+        required: false
+        schema:
+          type: boolean
+      - in: query
+        name: district
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/productsResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createLot
+      summary: Create own listing.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/createLotInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products/{id}/:
+    get:
+      operationId: product
+      summary: Visible lot detail.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products/{id}/edit/:
+    post:
+      operationId: editLot
+      summary: Owner only. Soft archive with active=false. Freeze held lots.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/editLotInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/:
+    get:
+      operationId: orders
+      summary: Show open group demand and authorized private orders.
+      parameters:
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      - in: query
+        name: mine
+        required: false
+        schema:
+          type: boolean
+      - in: query
+        name: district
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ordersResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createOrder
+      summary: DIRECT requires target lot. GROUP forbids it.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/createOrderInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/:
+    get:
+      operationId: order
+      summary: A viewer may see only their own active holds.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/pledges/:
+    post:
+      operationId: pledge
+      summary: For group holds. Release must match the current full held kg. Result
+        ID is pledge ID, version is order version.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pledge'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /prices/:
+    get:
+      operationId: prices
+      summary: Same basis for comparable trades. Reference may be absent.
+      parameters:
+      - in: query
+        name: district
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      - in: query
+        name: crop
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      - in: query
+        name: grade
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      - in: query
+        name: basis
+        required: true
+        schema:
+          type: string
+          enum:
+          - PICKUP
+          - DELIVERED
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prices'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /conversations/:
+    get:
+      operationId: threads
+      summary: List private buyer and seller threads.
+      parameters:
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/threadsResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: openThread
+      summary: Pair fixed by order and lot. Return existing thread if present.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/openThreadInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /conversations/{id}/messages/:
+    get:
+      operationId: messages
+      summary: After sequence, ascending, at most 50. Next cursor is last sequence.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/messagesResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: sendMessage
+      summary: Deduplicate by actor and key. Version is message sequence.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/sendMessageInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /conversations/{id}/offers/:
+    get:
+      operationId: offers
+      summary: Private offer history.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/offersResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /offers/:
+    post:
+      operationId: offer
+      summary: Counter with previous ID and its version. First proposal uses null
+        for both.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/offerInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /offers/{id}/decide/:
+    post:
+      operationId: decideOffer
+      summary: Version is offer version. Accepting DIRECT also reserves stock atomically.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/decideOfferInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/quotes/:
+    get:
+      operationId: quotes
+      summary: Filter by membership. Carrier sees own quotes only.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/quotesResponse'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: quote
+      summary: Submit a complete carrier quote. Version is order version.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/quoteInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quotes/{id}/decide/:
+    post:
+      operationId: decideQuote
+      summary: Buyer selects. Carrier confirms or cancels. Version is quote version.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/decideQuoteInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/comparison/:
+    get:
+      operationId: comparison
+      summary: Seller only. Compare local and mill offers for their lot.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - in: query
+        name: lot_id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - in: query
+        name: local_offer_id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - in: query
+        name: mill_offer_id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comparison'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/review/:
+    post:
+      operationId: review
+      summary: Buyer freezes a revision. CARRIER requires confirmed quote, PICKUP
+        requires null.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/reviewInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /agreements/{id}/:
+    get:
+      operationId: agreement
+      summary: Return a frozen revision limited to this participant.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agreement'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /agreements/{id}/approve/:
+    post:
+      operationId: approve
+      summary: Version is order version. Revision identifies frozen terms. Reject
+        also supported.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/approveInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/dispatch/:
+    post:
+      operationId: dispatch
+      summary: Buyer dispatch after rechecking approvals and collection. Version is
+        order version.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/dispatchInput'
+      responses:
+        '200':
+          description: Success. On a command, refresh affected reads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          description: 400 invalid, 403 session/permission/CSRF, 404 hidden or missing,
+            409 conflict, 429 throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sessionid
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          enum:
+          - INVALID
+          - UNAUTHENTICATED
+          - CSRF
+          - DENIED
+          - MISSING
+          - KEY_REUSED
+          - STALE
+          - CLOSED
+          - CAPACITY
+          - MISMATCH
+          - ALREADY_HELD
+          - EXPIRED
+          - INCOMPLETE
+          - SUPERSEDED
+          - THROTTLED
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+    User:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - alias
+      - roles
+      - is_demo
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        alias:
+          type: string
+          minLength: 1
+          maxLength: 120
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - seller
+            - buyer
+            - carrier
+          uniqueItems: true
+          minItems: 1
+        is_demo:
+          type: boolean
+    Result:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - resource_id
+      - version
+      properties:
+        code:
+          type: string
+          enum:
+          - OK
+        resource_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - crop
+      - grade
+      - district
+      - hub_id
+      - pickup_at
+      - price_per_40kg_paisa
+      - owner_alias
+      - quantity_kg
+      - available_kg
+      - version
+      - active
+      - is_mine
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        crop:
+          type: string
+          enum:
+          - Wheat
+        grade:
+          type: string
+          enum:
+          - A
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        owner_alias:
+          type: string
+          minLength: 1
+          maxLength: 120
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        available_kg:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        active:
+          type: boolean
+        is_mine:
+          type: boolean
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - crop
+      - grade
+      - district
+      - hub_id
+      - pickup_at
+      - price_per_40kg_paisa
+      - mode
+      - target_lot_id
+      - buyer
+      - destination_area
+      - deadline
+      - required_quantity_kg
+      - reserved_quantity_kg
+      - remaining_quantity_kg
+      - progress_percent
+      - contributors_count
+      - version
+      - status
+      - dispatch_allowed
+      - is_demo
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        crop:
+          type: string
+          enum:
+          - Wheat
+        grade:
+          type: string
+          enum:
+          - A
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        mode:
+          type: string
+          enum:
+          - GROUP
+          - DIRECT
+        target_lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 120
+        destination_area:
+          type: string
+          minLength: 1
+          maxLength: 120
+        deadline:
+          type: string
+          format: date-time
+        required_quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        reserved_quantity_kg:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        remaining_quantity_kg:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        progress_percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        contributors_count:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        status:
+          type: string
+          enum:
+          - OPEN
+          - FULL
+          - REVIEW
+          - READY
+          - IN_TRANSIT
+          - DELIVERED
+          - CLOSED
+          - EXPIRED
+          - CANCELLED
+        dispatch_allowed:
+          type: boolean
+        is_demo:
+          type: boolean
+    Hold:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - lot_id
+      - quantity_kg
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+    Detail:
+      type: object
+      additionalProperties: false
+      required:
+      - order
+      - my_pledges
+      - agreement_id
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        my_pledges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hold'
+        agreement_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    Hub:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - area
+      - district
+      - pickup_at
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        area:
+          type: string
+          minLength: 1
+          maxLength: 120
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        pickup_at:
+          type: string
+          format: date-time
+    Pledge:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      - lot_id
+      - quantity_kg
+      - version
+      - key
+      properties:
+        action:
+          type: string
+          enum:
+          - reserve
+          - release
+        lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        key:
+          type: string
+          format: uuid
+    Reference:
+      type: object
+      additionalProperties: false
+      required:
+      - available
+      - source_url
+      - market
+      - date
+      - statistic
+      - unit_kg
+      - amount_paisa
+      - stale
+      properties:
+        available:
+          type: boolean
+        source_url:
+          type: string
+          format: uri
+          nullable: true
+        market:
+          type: string
+          minLength: 1
+          maxLength: 120
+          nullable: true
+        date:
+          type: string
+          format: date
+          nullable: true
+        statistic:
+          type: string
+          minLength: 1
+          maxLength: 120
+          nullable: true
+        unit_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          nullable: true
+        amount_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        stale:
+          type: boolean
+    Prices:
+      type: object
+      additionalProperties: false
+      required:
+      - reference
+      - median_per_40kg_paisa
+      - eligible_count
+      - window_days
+      - basis
+      - as_of
+      - is_demo
+      properties:
+        reference:
+          $ref: '#/components/schemas/Reference'
+        median_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        eligible_count:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        window_days:
+          type: integer
+          minimum: 7
+          maximum: 7
+        basis:
+          type: string
+          enum:
+          - PICKUP
+          - DELIVERED
+        as_of:
+          type: string
+          format: date-time
+        is_demo:
+          type: boolean
+    Conversation:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - order_id
+      - lot_id
+      - other_alias
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        order_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        other_alias:
+          type: string
+          minLength: 1
+          maxLength: 120
+    Message:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - sequence
+      - text
+      - sent_at
+      - is_mine
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        sequence:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        sent_at:
+          type: string
+          format: date-time
+        is_mine:
+          type: boolean
+    Offer:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - conversation_id
+      - previous_id
+      - is_mine
+      - quantity_kg
+      - price_per_40kg_paisa
+      - basis
+      - loading_paisa
+      - other_seller_cost_paisa
+      - cost_terms
+      - quality_terms
+      - payment_due_at
+      - expires_at
+      - status
+      - version
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        conversation_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        previous_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        is_mine:
+          type: boolean
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        basis:
+          type: string
+          enum:
+          - PICKUP
+          - DELIVERED
+        loading_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        other_seller_cost_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        cost_terms:
+          type: string
+          minLength: 1
+          maxLength: 500
+        quality_terms:
+          type: string
+          minLength: 1
+          maxLength: 600
+        payment_due_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - PENDING
+          - ACCEPTED
+          - DECLINED
+          - SUPERSEDED
+          - EXPIRED
+          - WITHDRAWN
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    Quote:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - order_id
+      - carrier_alias
+      - fare_paisa
+      - capacity_kg
+      - hub_id
+      - pickup_at
+      - destination_area
+      - expires_at
+      - unloading_payer
+      - waiting_terms
+      - version
+      - status
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        order_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        carrier_alias:
+          type: string
+          minLength: 1
+          maxLength: 120
+        fare_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        capacity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        destination_area:
+          type: string
+          minLength: 1
+          maxLength: 120
+        expires_at:
+          type: string
+          format: date-time
+        unloading_payer:
+          type: string
+          enum:
+          - buyer
+          - carrier
+        waiting_terms:
+          type: string
+          minLength: 1
+          maxLength: 300
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - SELECTED
+          - CONFIRMED
+          - CANCELLED
+          - EXPIRED
+    Option:
+      type: object
+      additionalProperties: false
+      required:
+      - label
+      - quote_id
+      - whole_fare_paisa
+      - share_paisa
+      - loading_paisa
+      - other_cost_paisa
+      - gross_paisa
+      - net_paisa
+      - delta_paisa
+      - payment_due_at
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        quote_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        whole_fare_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        share_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        loading_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        other_cost_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        gross_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        net_paisa:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        delta_paisa:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        payment_due_at:
+          type: string
+          format: date-time
+    Comparison:
+      type: object
+      additionalProperties: false
+      required:
+      - order_id
+      - version
+      - lot_id
+      - quantity_kg
+      - total_kg
+      - local_offer_id
+      - mill_offer_id
+      - break_even_fare_paisa
+      - options
+      - is_projection
+      - is_demo
+      properties:
+        order_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        total_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        local_offer_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        mill_offer_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        break_even_fare_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          nullable: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+        is_projection:
+          type: boolean
+        is_demo:
+          type: boolean
+    Slip:
+      type: object
+      additionalProperties: false
+      required:
+      - lot_id
+      - quantity_kg
+      - grade
+      - price_per_40kg_paisa
+      - selected
+      - quality_terms
+      - cost_terms
+      - pickup_at
+      - hub_area
+      - destination_area
+      properties:
+        lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        grade:
+          type: string
+          minLength: 1
+          maxLength: 120
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        selected:
+          $ref: '#/components/schemas/Option'
+        quality_terms:
+          type: string
+          minLength: 1
+          maxLength: 600
+        cost_terms:
+          type: string
+          minLength: 1
+          maxLength: 500
+        pickup_at:
+          type: string
+          format: date-time
+        hub_area:
+          type: string
+          minLength: 1
+          maxLength: 120
+        destination_area:
+          type: string
+          minLength: 1
+          maxLength: 120
+    Agreement:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - order_id
+      - revision
+      - version
+      - state
+      - valid_until
+      - slips
+      - approved_count
+      - required_count
+      - my_decision
+      - is_demo
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        order_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        revision:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        state:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - SUPERSEDED
+          - EXPIRED
+        valid_until:
+          type: string
+          format: date-time
+        slips:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slip'
+        approved_count:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        required_count:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        my_decision:
+          type: string
+          enum:
+          - PENDING
+          - APPROVE
+          - REJECT
+        is_demo:
+          type: boolean
+    csrfResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - csrf_token
+      properties:
+        csrf_token:
+          type: string
+          minLength: 1
+          maxLength: 512
+    loginInput:
+      type: object
+      additionalProperties: false
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 500
+    logoutResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - OK
+    registerInput:
+      type: object
+      additionalProperties: false
+      required:
+      - username
+      - password
+      - alias
+      - requested_role
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 500
+        alias:
+          type: string
+          minLength: 1
+          maxLength: 120
+        requested_role:
+          type: string
+          enum:
+          - seller
+          - buyer
+          - carrier
+    registerResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - OK
+    hubsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hub'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    productsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    createLotInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - crop
+      - grade
+      - district
+      - hub_id
+      - pickup_at
+      - price_per_40kg_paisa
+      - quantity_kg
+      properties:
+        key:
+          type: string
+          format: uuid
+        crop:
+          type: string
+          enum:
+          - Wheat
+        grade:
+          type: string
+          enum:
+          - A
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+    editLotInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - crop
+      - grade
+      - district
+      - hub_id
+      - pickup_at
+      - price_per_40kg_paisa
+      - quantity_kg
+      - active
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        crop:
+          type: string
+          enum:
+          - Wheat
+        grade:
+          type: string
+          enum:
+          - A
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        active:
+          type: boolean
+    ordersResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    createOrderInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - crop
+      - grade
+      - district
+      - hub_id
+      - pickup_at
+      - price_per_40kg_paisa
+      - mode
+      - target_lot_id
+      - required_quantity_kg
+      - destination_area
+      - deadline
+      properties:
+        key:
+          type: string
+          format: uuid
+        crop:
+          type: string
+          enum:
+          - Wheat
+        grade:
+          type: string
+          enum:
+          - A
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        mode:
+          type: string
+          enum:
+          - GROUP
+          - DIRECT
+        target_lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        required_quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        destination_area:
+          type: string
+          minLength: 1
+          maxLength: 120
+        deadline:
+          type: string
+          format: date-time
+    threadsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    openThreadInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - order_id
+      - lot_id
+      properties:
+        key:
+          type: string
+          format: uuid
+        order_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        lot_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    messagesResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    sendMessageInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - text
+      properties:
+        key:
+          type: string
+          format: uuid
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1200
+    offersResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    offerInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - conversation_id
+      - previous_id
+      - previous_version
+      - quantity_kg
+      - price_per_40kg_paisa
+      - basis
+      - loading_paisa
+      - other_seller_cost_paisa
+      - cost_terms
+      - quality_terms
+      - payment_due_at
+      - expires_at
+      properties:
+        key:
+          type: string
+          format: uuid
+        conversation_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        previous_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        previous_version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+        quantity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        price_per_40kg_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        basis:
+          type: string
+          enum:
+          - PICKUP
+          - DELIVERED
+        loading_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        other_seller_cost_paisa:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        cost_terms:
+          type: string
+          minLength: 1
+          maxLength: 500
+        quality_terms:
+          type: string
+          minLength: 1
+          maxLength: 600
+        payment_due_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+    decideOfferInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - decision
+      - order_version
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        decision:
+          type: string
+          enum:
+          - ACCEPT
+          - DECLINE
+          - WITHDRAW
+        order_version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    quotesResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_after
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quote'
+        next_after:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    quoteInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - fare_paisa
+      - capacity_kg
+      - hub_id
+      - pickup_at
+      - destination_area
+      - expires_at
+      - unloading_payer
+      - waiting_terms
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        fare_paisa:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        capacity_kg:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        hub_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        pickup_at:
+          type: string
+          format: date-time
+        destination_area:
+          type: string
+          minLength: 1
+          maxLength: 120
+        expires_at:
+          type: string
+          format: date-time
+        unloading_payer:
+          type: string
+          enum:
+          - buyer
+          - carrier
+        waiting_terms:
+          type: string
+          minLength: 1
+          maxLength: 300
+    decideQuoteInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - decision
+      - order_version
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        decision:
+          type: string
+          enum:
+          - SELECT
+          - CONFIRM
+          - CANCEL
+        order_version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    reviewInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - mode
+      - quote_id
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        mode:
+          type: string
+          enum:
+          - PICKUP
+          - CARRIER
+        quote_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          nullable: true
+    approveInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - revision
+      - decision
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        revision:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+    dispatchInput:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - version
+      - agreement_id
+      - revision
+      properties:
+        key:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        agreement_id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        revision:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991

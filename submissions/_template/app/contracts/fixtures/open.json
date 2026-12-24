@@ -1,0 +1,27 @@
+{
+  "order": {
+    "id": 101,
+    "crop": "Wheat",
+    "grade": "A",
+    "district": "Faisalabad",
+    "hub_id": 3,
+    "pickup_at": "2026-12-29T03:00:00Z",
+    "price_per_40kg_paisa": 340000,
+    "mode": "GROUP",
+    "target_lot_id": null,
+    "buyer": "Demo Flour Mill",
+    "destination_area": "Demo mill",
+    "deadline": "2026-12-28T09:00:00Z",
+    "required_quantity_kg": 10000,
+    "reserved_quantity_kg": 9500,
+    "remaining_quantity_kg": 500,
+    "progress_percent": 95,
+    "contributors_count": 4,
+    "version": 1,
+    "status": "OPEN",
+    "dispatch_allowed": false,
+    "is_demo": true
+  },
+  "my_pledges": [],
+  "agreement_id": null
+}

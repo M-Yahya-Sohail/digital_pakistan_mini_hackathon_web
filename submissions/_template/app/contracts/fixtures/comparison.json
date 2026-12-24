@@ -1,0 +1,50 @@
+{
+  "order_id": 101,
+  "version": 6,
+  "lot_id": 55,
+  "quantity_kg": 500,
+  "total_kg": 10000,
+  "local_offer_id": 21,
+  "mill_offer_id": 22,
+  "break_even_fare_paisa": 2000000,
+  "options": [
+    {
+      "label": "Local",
+      "quote_id": null,
+      "whole_fare_paisa": 0,
+      "share_paisa": 0,
+      "loading_paisa": 0,
+      "other_cost_paisa": 0,
+      "gross_paisa": 4125000,
+      "net_paisa": 4125000,
+      "delta_paisa": 0,
+      "payment_due_at": "2026-12-29T10:00:00Z"
+    },
+    {
+      "label": "Truck A",
+      "quote_id": 14,
+      "whole_fare_paisa": 2400000,
+      "share_paisa": 120000,
+      "loading_paisa": 25000,
+      "other_cost_paisa": 0,
+      "gross_paisa": 4250000,
+      "net_paisa": 4105000,
+      "delta_paisa": -20000,
+      "payment_due_at": "2026-12-29T10:00:00Z"
+    },
+    {
+      "label": "Truck B",
+      "quote_id": 15,
+      "whole_fare_paisa": 1200000,
+      "share_paisa": 60000,
+      "loading_paisa": 25000,
+      "other_cost_paisa": 0,
+      "gross_paisa": 4250000,
+      "net_paisa": 4165000,
+      "delta_paisa": 40000,
+      "payment_due_at": "2026-12-29T10:00:00Z"
+    }
+  ],
+  "is_projection": false,
+  "is_demo": true
+}

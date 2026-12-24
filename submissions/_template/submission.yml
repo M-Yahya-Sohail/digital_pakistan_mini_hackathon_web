@@ -1,16 +1,19 @@
 # Do not write people's names, phone numbers or emails here.
 
-team_name: WRITE HERE           # for example Coders
-problem: 0                      # problem number, 1 to 8
-principle: WRITE HERE           # Quaid's principle, for example Discipline
+team_name: Senior Prompt Interns # for example Coders
+problem: 5                       # problem number, 1 to 8
+principle: Hard work, self-reliance and fair economic opportunity, We must work our destiny in our own way …” Muhammad Ali Jinnah, inauguration of the State Bank of Pakistan, 1 July 1948            # Quaid's principle, for example Discipline
 live_url:                       # your website link, if you have one. If not, leave it empty
 
 # Only list features that work. Aim for 4 to 7.
 features:
-  - WRITE HERE
-  - WRITE HERE
-  - WRITE HERE
-  - WRITE HERE
+  - Local marketplace
+  - Market prices
+  - Live negotiation
+  - Shared transport
+  - Net earnings
+  - Break-even freight
+  - Urdu deal slip
 
 # Tools you used and what for, or "none"
 ai_tools: WRITE HERE
