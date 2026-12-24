@@ -1,0 +1,12 @@
+.venv/
+.env*
+*.local
+__pycache__/
+*.py[cod]
+*.log
+.idea/
+.vscode/
+local.ps1
+local.sh
+staticfiles/*
+!staticfiles/.gitkeep

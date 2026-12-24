@@ -1,0 +1,18 @@
+{
+  "reference": {
+    "available": false,
+    "source_url": null,
+    "market": null,
+    "date": null,
+    "statistic": null,
+    "unit_kg": null,
+    "amount_paisa": null,
+    "stale": false
+  },
+  "median_per_40kg_paisa": 335000,
+  "eligible_count": 3,
+  "window_days": 7,
+  "basis": "DELIVERED",
+  "as_of": "2026-12-24T10:00:00Z",
+  "is_demo": true
+}

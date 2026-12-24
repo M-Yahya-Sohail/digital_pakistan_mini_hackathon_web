@@ -1,0 +1,16 @@
+*
+!backend/
+!backend/**
+!contracts/
+!contracts/**
+!frontend/
+!frontend/dist/
+!frontend/dist/**
+!docker_start.py
+**/.venv
+**/__pycache__
+**/.env*
+**/local.sh
+**/local.ps1
+**/*.log
+**/*.pyc

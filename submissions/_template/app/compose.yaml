@@ -1,0 +1,61 @@
+name: spi_market_desktop
+services:
+  setup:
+    profiles: ["setup"]
+    image: python:3.12-slim
+    volumes:
+      - keys:/keys
+    command:
+      - python
+      - -c
+      - |
+        import os, secrets
+        from pathlib import Path
+        for name in ('pg', 'django'):
+            path = Path('/keys') / name
+            if not path.exists():
+                temp = path.with_suffix('.tmp')
+                temp.write_text(secrets.token_urlsafe(56), encoding='ascii')
+                temp.chmod(0o444)
+                os.replace(temp, path)
+            if len(path.read_text(encoding='ascii')) < 50:
+                raise SystemExit('Local key is incomplete. Check your Docker volume.')
+        print('Local configuration ready.')
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: market
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD_FILE: /keys/pg
+    volumes:
+      - keys:/keys:ro
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "market", "-d", "market", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+  web:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: market
+      PGDATABASE: market
+      DJANGO_DEMO: "1"
+    volumes:
+      - keys:/keys:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/auth/csrf/', timeout=4).close()"]
+      interval: 3s
+      timeout: 6s
+      start_period: 15s
+      retries: 25
+volumes:
+  data:
+  keys:

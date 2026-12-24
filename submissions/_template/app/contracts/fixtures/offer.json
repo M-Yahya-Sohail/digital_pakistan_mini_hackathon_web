@@ -1,0 +1,15 @@
+{
+  "key": "c5366875-7a9b-44c7-9e42-000000000004",
+  "conversation_id": 87,
+  "previous_id": 20,
+  "previous_version": 1,
+  "quantity_kg": 500,
+  "price_per_40kg_paisa": 340000,
+  "basis": "DELIVERED",
+  "loading_paisa": 25000,
+  "other_seller_cost_paisa": 0,
+  "cost_terms": "Seller pays freight and loading separately.",
+  "quality_terms": "Weigh tagged bags separately. Both parties agree on any retest.",
+  "payment_due_at": "2026-12-29T10:00:00Z",
+  "expires_at": "2026-12-29T02:00:00Z"
+}

@@ -1,0 +1,19 @@
+{
+  "me": "User",
+  "lot": "Product",
+  "open": "Detail",
+  "full": "Detail",
+  "withdrawn": "Detail",
+  "reserve": "Pledge",
+  "release": "Pledge",
+  "ack": "Result",
+  "stale": "Error",
+  "prices2": "Prices",
+  "prices3": "Prices",
+  "comparison": "Comparison",
+  "agreement": "Agreement",
+  "approve": "approveInput",
+  "chat": "messagesResponse",
+  "offer": "offerInput",
+  "quote": "quoteInput"
+}

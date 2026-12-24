@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 608">
+  <rect width="608" height="608" rx="149" fill="#710028"/>
+  <path fill="none" stroke="#ffe9c5" stroke-width="37" d="M128 272v-25a176 176 0 0 1 352 0v25"/>
+  <clipPath id="basket">
+    <path d="M112 267H496Q565 267 546 376C522 479 421 555 304 555S86 479 62 376Q43 267 112 267"/>
+  </clipPath>
+  <g clip-path="url(#basket)">
+    <path fill="#ffad52" d="M36 267H572V556H36z"/>
+    <path fill="#ffe9c5" d="M52 323 383 588 290 588 52 398ZM282 555 560 333 583 391 347 580Z"/>
+    <path fill="#ff6166" d="M142 267H276L526 467 459 521Z"/>
+    <path fill="#ffad52" d="M46 257H155L46 344ZM157 327 258 408 207 449 106 368ZM106 468 142 439 304 569 262 590Z"/>
+    <path fill="#ffe9c5" d="M79 481 347 267H483L147 536Z"/>
+    <path fill="#710028" d="m107 367 50-40 50 40-50 40Zm292 0 50-40 50 40-50 40ZM235 471l50-40 50 40-50 40Z"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block main %}
+<section class="login"><h2>Seller sign-in</h2><p>Use a fictional account from the local demo.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form></section>
+{% endblock %}

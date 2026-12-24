@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": 45,
+      "sequence": 1,
+      "text": "Who pays for loading?",
+      "sent_at": "2026-12-24T10:00:00Z",
+      "is_mine": true
+    }
+  ],
+  "next_after": 1
+}
